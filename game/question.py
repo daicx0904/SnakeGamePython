@@ -175,16 +175,14 @@ class QuestionManager:
         try:
             from openai import OpenAI
 
-            client = OpenAI(
-                api_key=self._api_key, base_url="https://api.deepseek.com/v1"
-            )
+            client = OpenAI(api_key=self._api_key, base_url="https://api.deepseek.com/")
             resp = client.chat.completions.create(
-                model="deepseek-chat",
+                model="deepseek-flash",
                 messages=[
                     {
                         "role": "user",
                         "content": (
-                            "生成低难度AI单选题。只输出以下6行：\n"
+                            "生成中低难度AI单选题。只输出以下6行：\n"
                             "题目\n"
                             "A 选项\n"
                             "B 选项\n"
