@@ -17,8 +17,8 @@ def test_construct(game):
     assert game.height == 480
     assert game.max_level == 5
     assert game.current_level == 1
-    assert len(game.snake_pos) == 3
-    assert game.snake_length == 3
+    assert len(game.snake_pos) == constants.INITIAL_SNAKE_LENGTH
+    assert game.snake_length == constants.INITIAL_SNAKE_LENGTH
     assert game.score == 0
     assert len(game.obstacles) >= 1
 
@@ -85,8 +85,8 @@ def test_revive_resets_snake(game):
 
     assert game.revive_player() is True
     assert game.game_over is False
-    assert len(game.snake_pos) == 3
-    assert game.snake_length == 3
+    assert len(game.snake_pos) == constants.INITIAL_SNAKE_LENGTH
+    assert game.snake_length == constants.INITIAL_SNAKE_LENGTH
 
 
 def test_revive_blocked_without_chances(game):
@@ -110,12 +110,12 @@ def test_obstacle_difficulty_scales_with_world_area():
 
     assert base.obstacle_size_factor == pytest.approx(1.0)
     assert base.obstacle_count_factor == pytest.approx(1.0)
-    assert big.obstacle_size_factor == pytest.approx(1.5)
-    assert big.obstacle_count_factor == pytest.approx(1.4)
+    assert big.obstacle_size_factor == pytest.approx(1.6)
+    assert big.obstacle_count_factor == pytest.approx(1.6)
 
-    # 大世界障碍物尺寸上界随因子放大（第 1 关原始上限 48，×1.5 = 72）
+    # 大世界障碍物尺寸上界随因子放大（第 1 关原始上限 48，×1.6 = 76）
     for o in big.obstacles:
-        assert max(o.width, o.height) <= 72
+        assert max(o.width, o.height) <= 76
 
 
 def test_big_world_obstacles_are_larger():

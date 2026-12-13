@@ -1,6 +1,8 @@
 """游戏入口。"""
 
 import argparse
+import os
+import sys
 
 import pygame
 import pygame as pg
@@ -49,7 +51,12 @@ def main():
     while not game.quit:
         game.loop()
 
+    # mediapipe 的原生收尾（hands.close / 解释器 finalize）可能卡住约 45 秒，
+    # 这里直接强制退出；操作系统会回收摄像头、窗口与 socket。
     pygame.quit()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
 
 
 if __name__ == "__main__":

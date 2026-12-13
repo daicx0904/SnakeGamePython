@@ -25,6 +25,7 @@ def load_font(size: int):
 
 # —— 游戏元素尺寸（屏幕像素，固定，不随放大系数缩放）——
 SEGMENT_DISTANCE = 20  # 初始蛇身点间距
+INITIAL_SNAKE_LENGTH = 10  # 初始蛇身点数（越大拖尾越长）
 HEAD_RADIUS = 12  # 蛇头半径（碰撞与绘制共用）
 FOOD_RADIUS = 12  # 食物半径
 SNAKE_LINE_WIDTH = 10  # 蛇身线宽
@@ -34,6 +35,9 @@ OBSTACLE_GAP = 24  # 障碍物与蛇身/障碍物之间的最小间隙
 
 # 难度随实际画面大小调制（以 640x480 世界面积为基准）
 BASELINE_WORLD_AREA = 640 * 480
-OBSTACLE_SIZE_GROWTH = 0.5   # 画面线性 2x → 障碍物尺寸 1.5x
-OBSTACLE_COUNT_GROWTH = 0.4  # 画面线性 2x → 障碍物数量 1.4x
+OBSTACLE_SIZE_GROWTH = 0.6   # 画面线性 2x → 障碍物尺寸 1.6x
+OBSTACLE_COUNT_GROWTH = 0.6  # 画面线性 2x → 障碍物数量 1.6x
 MAX_WORLD_DIFFICULTY = 2.0   # 尺寸/数量系数上限
+
+# 指尖死区（屏幕像素）：小于该位移视为识别抖动，不计入
+FINGER_DEADZONE = 5.0

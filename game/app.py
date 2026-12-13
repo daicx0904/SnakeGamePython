@@ -4,6 +4,8 @@ import cv2
 import pygame as pg
 
 import hand as hd
+from constants import FINGER_DEADZONE
+from finger_filter import FingerFilter
 from snake import SnakeGame
 
 
@@ -32,6 +34,10 @@ class Game:
         self.quit = False
 
         self.snake_game = SnakeGame(original_size[0], original_size[1], scale_factor)
+
+        # 指尖抖动滤波（死区）
+        self.index_filter = FingerFilter(FINGER_DEADZONE)
+        self.thumb_filter = FingerFilter(FINGER_DEADZONE)
 
         self.game_state = "start_screen"
         self.mouse_clicked = False
@@ -89,9 +95,6 @@ class Game:
         return pg.surfarray.make_surface(rotated_img)
 
     def get_finger_positions(self, landmarks):
-        index_pos = None
-        thumb_pos = None
-
         if landmarks and len(landmarks) > 0:
             img_height, img_width = self.winsize[1], self.winsize[0]
 
@@ -107,7 +110,12 @@ class Game:
                 int(original_thumb_pos[1] * self.scale_factor),
             )
 
-        return index_pos, thumb_pos
+            return self.index_filter(index_pos), self.thumb_filter(thumb_pos)
+
+        # 没有检测到手时重置滤波，避免再次出现时从旧位置插值
+        self.index_filter.reset()
+        self.thumb_filter.reset()
+        return None, None
 
     def handle_keyboard(self, event):
         if event.key == pg.K_q:

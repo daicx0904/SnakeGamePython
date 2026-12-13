@@ -9,6 +9,7 @@ from constants import (
     BASELINE_WORLD_AREA,
     FOOD_RADIUS,
     HEAD_RADIUS,
+    INITIAL_SNAKE_LENGTH,
     MAX_WORLD_DIFFICULTY,
     OBSTACLE_COUNT_GROWTH,
     OBSTACLE_GAP,
@@ -75,16 +76,21 @@ class SnakeGame:
 
         self.reset_game()
 
+    def _initial_body(self, start_x, start_y):
+        """构造初始蛇身（点越多拖尾越长）。"""
+        body = [(start_x, start_y)]
+        for i in range(1, INITIAL_SNAKE_LENGTH):
+            body.append((max(10, start_x - i * SEGMENT_DISTANCE), start_y))
+        return body
+
     def reset_game(self):
         self.current_level = 1
         self.obstacles = []
 
         # 蛇从画面中心出发，随后障碍物会避开蛇头/蛇身
         start_x, start_y = self.width // 2, self.height // 2
-        self.snake_pos = [(start_x, start_y)]
-        for i in range(1, 3):
-            self.snake_pos.append((start_x - i * SEGMENT_DISTANCE, start_y))
-        self.snake_length = 3
+        self.snake_pos = self._initial_body(start_x, start_y)
+        self.snake_length = INITIAL_SNAKE_LENGTH
 
         self.generate_obstacles()
         self.food_pos = self.generate_food()
@@ -313,12 +319,8 @@ class SnakeGame:
                         break
 
                 if not too_close:
-                    self.snake_pos = [(start_x, start_y)]
-
-                    for i in range(1, 3):
-                        self.snake_pos.append((start_x - i * SEGMENT_DISTANCE, start_y))
-
-                    self.snake_length = 3
+                    self.snake_pos = self._initial_body(start_x, start_y)
+                    self.snake_length = INITIAL_SNAKE_LENGTH
                     self.food_pos = self.generate_food()
 
                     self.game_over = False
