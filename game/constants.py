@@ -31,3 +31,9 @@ SNAKE_LINE_WIDTH = 10  # 蛇身线宽
 WALL_THICKNESS = 6  # 边界墙厚度
 SNAKE_HEAD_CLEARANCE = 120  # 生成障碍物时蛇头周围保留的空白半径
 OBSTACLE_GAP = 24  # 障碍物与蛇身/障碍物之间的最小间隙
+
+# 难度随实际画面大小调制（以 640x480 世界面积为基准）
+BASELINE_WORLD_AREA = 640 * 480
+OBSTACLE_SIZE_GROWTH = 0.5   # 画面线性 2x → 障碍物尺寸 1.5x
+OBSTACLE_COUNT_GROWTH = 0.4  # 画面线性 2x → 障碍物数量 1.4x
+MAX_WORLD_DIFFICULTY = 2.0   # 尺寸/数量系数上限

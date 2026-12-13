@@ -6,9 +6,13 @@ import time
 import pygame as pg
 
 from constants import (
+    BASELINE_WORLD_AREA,
     FOOD_RADIUS,
     HEAD_RADIUS,
+    MAX_WORLD_DIFFICULTY,
+    OBSTACLE_COUNT_GROWTH,
     OBSTACLE_GAP,
+    OBSTACLE_SIZE_GROWTH,
     SEGMENT_DISTANCE,
     SNAKE_HEAD_CLEARANCE,
     SNAKE_LINE_WIDTH,
@@ -28,6 +32,17 @@ class SnakeGame:
         # 世界坐标 = 摄像头分辨率 × 放大系数（仅用于窗口与背景缩放）
         self.width = int(width * scale_factor)
         self.height = int(height * scale_factor)
+
+        # 障碍物难度随实际画面大小调制：画面越大，障碍物略微变大、变多
+        linear_ratio = max(
+            1.0, ((self.width * self.height) / BASELINE_WORLD_AREA) ** 0.5
+        )
+        self.obstacle_size_factor = min(
+            MAX_WORLD_DIFFICULTY, 1 + OBSTACLE_SIZE_GROWTH * (linear_ratio - 1)
+        )
+        self.obstacle_count_factor = min(
+            MAX_WORLD_DIFFICULTY, 1 + OBSTACLE_COUNT_GROWTH * (linear_ratio - 1)
+        )
 
         self.pinch_threshold = 20 * scale_factor
         self.pinch_cooldown = 0.5
@@ -90,14 +105,19 @@ class SnakeGame:
     def generate_obstacles(self):
         self.obstacles = []
 
-        # 数量随关卡线性增长，避免后期过于密集
+        # 数量随关卡线性增长，并按画面大小适度增加
         base_count = 4 + self.current_level * 2
+        base_count = max(1, round(base_count * self.obstacle_count_factor))
 
         for _ in range(base_count):
-            min_size = 20 + self.current_level * random.randint(1, 4)
-            max_size = 40 + self.current_level * random.randint(4, 8)
-            width = random.randint(min_size, max_size)
-            height = random.randint(min_size, max_size)
+            min_size = (
+                20 + self.current_level * random.randint(1, 4)
+            ) * self.obstacle_size_factor
+            max_size = (
+                40 + self.current_level * random.randint(4, 8)
+            ) * self.obstacle_size_factor
+            width = random.randint(int(min_size), int(max_size))
+            height = random.randint(int(min_size), int(max_size))
 
             for _ in range(60):
                 x = random.randint(30, max(31, self.width - width - 30))
@@ -138,10 +158,11 @@ class SnakeGame:
             self.obstacles.append(Obstacle(0, self.height - bw, self.width, bw))
             self.obstacles.append(Obstacle(self.width - bw, 0, bw, self.height))
 
-        # 第 5 关中心十字
+        # 第 5 关中心十字（随画面大小同比例放大）
         if self.current_level == 5:
             cx, cy = self.width // 2, self.height // 2
-            w, h = 24, 140
+            w = int(24 * self.obstacle_size_factor)
+            h = int(140 * self.obstacle_size_factor)
             self.obstacles.append(Obstacle(cx - w // 2, cy - h // 2, w, h))
             self.obstacles.append(Obstacle(cx - h // 2, cy - w // 2, h, w))
 

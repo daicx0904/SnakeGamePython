@@ -1,3 +1,5 @@
+import random
+
 import pytest
 
 import constants
@@ -100,3 +102,32 @@ def test_generate_food_avoids_obstacles(game):
         game.food_pos = game.generate_food()
         for o in game.obstacles:
             assert o.distance_to_point(game.food_pos) >= constants.FOOD_RADIUS + 12
+
+
+def test_obstacle_difficulty_scales_with_world_area():
+    base = snake.SnakeGame(640, 480, 1.0)
+    big = snake.SnakeGame(640, 480, 2.0)
+
+    assert base.obstacle_size_factor == pytest.approx(1.0)
+    assert base.obstacle_count_factor == pytest.approx(1.0)
+    assert big.obstacle_size_factor == pytest.approx(1.5)
+    assert big.obstacle_count_factor == pytest.approx(1.4)
+
+    # 大世界障碍物尺寸上界随因子放大（第 1 关原始上限 48，×1.5 = 72）
+    for o in big.obstacles:
+        assert max(o.width, o.height) <= 72
+
+
+def test_big_world_obstacles_are_larger():
+    random.seed(7)
+    big = snake.SnakeGame(640, 480, 2.0)
+    sizes = [max(o.width, o.height) for o in big.obstacles]
+
+    assert sizes
+    assert max(sizes) > 48  # 未放大时第 1 关尺寸上限为 48
+
+
+def test_obstacle_difficulty_factor_capped():
+    huge = snake.SnakeGame(640, 480, 4.0)
+    assert huge.obstacle_size_factor == pytest.approx(2.0)
+    assert huge.obstacle_count_factor == pytest.approx(2.0)
