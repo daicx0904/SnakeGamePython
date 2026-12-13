@@ -182,7 +182,7 @@ class QuestionManager:
                     {
                         "role": "user",
                         "content": (
-                            "生成中低难度AI单选题。只输出以下6行：\n"
+                            "生成低难度AI单选题。只输出以下6行：\n"
                             "题目\n"
                             "A 选项\n"
                             "B 选项\n"
