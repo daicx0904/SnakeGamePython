@@ -143,6 +143,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "mediapipe" },
     { name = "numpy" },
+    { name = "openai" },
     { name = "opencv-contrib-python" },
     { name = "pillow" },
     { name = "pygame" },
@@ -162,6 +163,7 @@ dev = [
 requires-dist = [
     { name = "mediapipe", specifier = ">=1.0,<2" },
     { name = "numpy", specifier = ">=1.26.4,<3" },
+    { name = "openai", specifier = ">=3.66.0" },
     { name = "openai", marker = "extra == 'llm'", specifier = ">=1.40.0" },
     { name = "opencv-contrib-python", specifier = ">=4.10.0.84,<5" },
     { name = "pillow", specifier = ">=10.4.0,<14" },
