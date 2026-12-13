@@ -109,3 +109,20 @@ def test_ensure_api_key_saves(monkeypatch, tmp_path):
 
     assert question.ensure_api_key() == "sk-test"
     assert keyfile.read_text(encoding="utf-8").strip() == "sk-test"
+
+
+def test_parse_ai_answer_standard():
+    q = question._parse_ai_answer("题目\nA 1\nB 2\nC 3\nD 4\nB")
+    assert q == {"question": "题目", "options": ["A 1", "B 2", "C 3", "D 4"], "correct": 1}
+
+
+def test_parse_ai_answer_tolerates_formats():
+    for last in ("B", "B.", "答案：B", "所以答案是 B"):
+        q = question._parse_ai_answer(f"题目\nA 1\nB 2\nC 3\nD 4\n{last}")
+        assert q is not None
+        assert q["correct"] == 1
+
+
+def test_parse_ai_answer_rejects_bad():
+    assert question._parse_ai_answer("只有一行") is None
+    assert question._parse_ai_answer("题目\nA 1\nB 2\nC 3\nD 4\n没有字母") is None

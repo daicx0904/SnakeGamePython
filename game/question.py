@@ -93,12 +93,13 @@ def _parse_ai_answer(text: str) -> dict | None:
 
     question = lines[0]
     options = lines[1:5]
-    answer = lines[-1].strip().upper()
 
-    if len(answer) != 1 or answer not in "ABCD":
+    # 答案行兼容 "B"、"B."、"答案：B" 等写法，取其中最后一个 A-D 字母
+    letters = re.findall(r"[A-D]", lines[-1].upper())
+    if not letters:
         return None
 
-    return {"question": question, "options": options, "correct": ord(answer) - 65}
+    return {"question": question, "options": options, "correct": ord(letters[-1]) - 65}
 
 
 def _strip_prefix(option: str) -> str:
@@ -180,20 +181,18 @@ class QuestionManager:
             resp = client.chat.completions.create(
                 model="deepseek-chat",
                 messages=[
-                    {"role": "system", "content": "You are a helpful assistant"},
                     {
                         "role": "user",
                         "content": (
-                            "请生成一道关于 AI 知识的单选题，难度低，共四个选项。\n"
-                            "严格按以下格式输出（不要输出其他内容）：\n"
+                            "生成低难度AI单选题。只输出以下6行：\n"
                             "题目\n"
                             "A 选项\n"
                             "B 选项\n"
                             "C 选项\n"
                             "D 选项\n"
-                            "答案序号（如 B）"
+                            "答案字母"
                         ),
-                    },
+                    }
                 ],
                 stream=False,
                 timeout=_GEN_TIMEOUT,
