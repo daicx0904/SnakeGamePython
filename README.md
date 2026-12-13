@@ -37,7 +37,6 @@ uv run python game/main.py --scale 2.0
 默认使用本地题库，无需任何密钥。如需让复活题实时生成：
 
 ```bash
-uv sync --extra llm
 uv run python game/main.py
 ```
 
